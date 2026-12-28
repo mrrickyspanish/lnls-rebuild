@@ -18,6 +18,7 @@ import { StatBlock, cleanStats } from '@/lib/tiptap/stat-block-extension'
 import { KeyTakeaways, DEFAULT_TAKEAWAYS_TITLE } from '@/lib/tiptap/key-takeaways-extension'
 import { PullQuote } from '@/lib/tiptap/pull-quote-extension'
 import { topicFamily } from '@/lib/topics'
+import { toUploadableImage } from '@/lib/upload-image'
 import {
   ImageDialog,
   LinkDialog,
@@ -348,8 +349,12 @@ export default function RichTextEditor({ value, onChange, onReady, topic, onAiFo
   }, [uploadingImage])
 
   const handleFileChange = useCallback(async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0]
-    if (!file || !editor) return
+    const picked = e.target.files?.[0]
+    if (!picked || !editor) return
+    // A photo straight off a phone is 4000px wide or more and the site never
+    // shows one past 1920. Photos (JPEG) are scaled to 2000px before upload;
+    // PNG, WebP and GIF go up untouched so transparency and animation survive.
+    const file = picked.type === 'image/jpeg' ? await toUploadableImage(picked, 2000) : picked
 
     if (file.size > MAX_MB * 1024 * 1024) {
       window.alert(`File must be under ${MAX_MB}MB (current ${(file.size / 1024 / 1024).toFixed(1)}MB)`)

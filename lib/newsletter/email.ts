@@ -1,6 +1,7 @@
 import { pieceTypeInfo } from '@/lib/articles/piece-type'
 import { SITE_OWNER } from '@/lib/author'
 import { escapeHtml } from '@/lib/email'
+import { absoluteImage } from '@/lib/images'
 import { getSiteUrl } from '@/lib/site'
 import { BUCKET_COLORS, LANES, bucketFor, topicFamily } from '@/lib/topics'
 
@@ -23,12 +24,6 @@ const DISPLAY = "Impact, 'Arial Narrow Bold', 'Helvetica Neue', Arial, sans-seri
 
 function site() {
   return getSiteUrl().replace(/\/$/, '')
-}
-
-function absolute(url: string | null | undefined) {
-  if (!url) return null
-  if (/^https?:\/\//.test(url)) return url
-  return `${site()}${url.startsWith('/') ? '' : '/'}${url}`
 }
 
 export function manageUrl(token: string) {
@@ -128,7 +123,9 @@ export function renderStoryEmail({
   const label = pieceTypeInfo(article.article_type)?.label
   const kicker = [bucket, label].filter(Boolean).join(' · ').toUpperCase()
   const url = `${site()}/news/${article.slug}`
-  const image = absolute(article.hero_image_url)
+  // Through the optimizer, so each open of the email does not download the
+  // original from storage. 1080 wide covers a 600px column on a sharp screen.
+  const image = article.hero_image_url ? absoluteImage(article.hero_image_url, 1080) : null
   const noteParas = note ? paragraphs(note) : []
 
   const noteHtml = noteParas.length

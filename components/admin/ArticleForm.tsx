@@ -16,6 +16,7 @@ import { blocksToTipTapDoc, isArticleBodyBlocks, isTipTapDoc } from '@/lib/artic
 import { attachLegacyCaptions } from '@/lib/articles/captions'
 import { generateSlug } from '@/lib/slug'
 import type { Article } from '@/types/supabase'
+import { toUploadableImage } from '@/lib/upload-image'
 
 interface ArticleFormProps {
   initialData?: Article
@@ -58,27 +59,6 @@ const SHARE_SIZES = [
   { format: 'story', label: 'Story', ratio: '9:16', aspect: 'aspect-[9/16]' },
   { format: 'square', label: 'Square', ratio: '1:1', aspect: 'aspect-square' },
 ] as const
-
-/**
- * The share-graphic renderer reads JPEG and PNG only, so a WebP or GIF cover
- * is redrawn as a JPEG before upload. Very large images are scaled down to
- * 2400px wide on the way, which also keeps them under the upload limit.
- */
-async function toUploadableImage(file: File): Promise<File> {
-  const drawable = file.type === 'image/jpeg' || file.type === 'image/png'
-  const bitmap = await createImageBitmap(file).catch(() => null)
-  if (!bitmap) return file
-  const scale = Math.min(1, 2400 / bitmap.width)
-  if (drawable && scale === 1) { bitmap.close(); return file }
-  const canvas = document.createElement('canvas')
-  canvas.width = Math.round(bitmap.width * scale)
-  canvas.height = Math.round(bitmap.height * scale)
-  canvas.getContext('2d')?.drawImage(bitmap, 0, 0, canvas.width, canvas.height)
-  bitmap.close()
-  const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.9))
-  if (!blob) return file
-  return new File([blob], file.name.replace(/\.[^.]+$/, '') + '.jpg', { type: 'image/jpeg' })
-}
 
 const EMPTY_DOC: JSONContent = {
   type: 'doc',

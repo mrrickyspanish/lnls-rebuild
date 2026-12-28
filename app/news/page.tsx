@@ -9,6 +9,7 @@ import { fetchTagVocabulary } from '@/lib/supabase/articles';
 import { canonicalizeTags } from '@/lib/articles/tags';
 import { pieceTypeInfo } from '@/lib/articles/piece-type';
 import { hashtag, normalizeTags } from '@/lib/articles/tags';
+import { responsiveImage } from '@/lib/images';
 
 async function getArticles(): Promise<Article[]> {
   return fetchPublishedArticles(12);
@@ -104,7 +105,7 @@ export default async function NewsPage({searchParams}: {searchParams: Promise<{t
                               />
                             ) : (
                               <img
-                                src={article.hero_image_url}
+                                {...responsiveImage(article.hero_image_url, '(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw')}
                                 alt={article.title}
                                 className={`absolute inset-0 w-full h-full ${article.cover_has_text ? "object-contain bg-black" : "object-cover group-hover:scale-105 transition-transform duration-500"}`}
                                 loading="lazy"

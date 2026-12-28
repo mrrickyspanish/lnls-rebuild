@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import Link from "next/link";
+import { optimizedSrc } from "@/lib/images";
 
 export function SearchClient() {
   const searchParams = useSearchParams();
@@ -119,8 +120,10 @@ function SearchResultCard({ result }: { result: any }) {
         {result.image && (
           <div className="flex-shrink-0 w-32 h-32 bg-slate-800 rounded-lg overflow-hidden">
             <img
-              src={result.image}
+              src={optimizedSrc(result.image, 256)}
               alt={result.title}
+              loading="lazy"
+              decoding="async"
               className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
             />
           </div>

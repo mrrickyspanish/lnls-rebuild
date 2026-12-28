@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { SITE_OWNER, SITE_OWNER_X_URL } from '@/lib/author'
 import { getSiteUrl } from '@/lib/site'
+import { responsiveImage, storagePublicUrl } from '@/lib/images'
 import styles from './about.module.css'
 
 const description = 'Meet Richard “RJ” Barnes Jr., also known as Ricky Barnes and published as Rick Barnes Jr. Founder of The Daily Dribble and Creative Eye Studios, Citi VP, and Late Night Lake Show co-host.'
@@ -121,9 +122,9 @@ export default function AboutPage() {
       <section className={styles.selected} aria-labelledby="about-stories">
         <p className={styles.eyebrow}>A few places to start</p><h2 id="about-stories">Get to know the perspective.</h2>
         <div className={styles.stories}>{stories.map(story => <Link href={`/news/${story.slug}`} className={styles.story} key={story.slug} data-family={story.family}>
-          {/* These are existing article assets, served directly like the story index. */}
+          {/* Existing article covers, resized by the image optimizer like every other cover. */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={`https://rqbrshlalcscpvdtmxvc.supabase.co/storage/v1/object/public/Article%20Images/articles/${story.image}`} alt="" width={720} height={480} loading="lazy" />
+          <img {...responsiveImage(storagePublicUrl(`articles/${story.image}`), '(min-width: 900px) 33vw, 100vw')} alt="" width={720} height={480} loading="lazy" />
           <p>{story.label}</p><h3>{story.title}</h3><span>Read the story ↗</span>
         </Link>)}</div>
       </section>

@@ -58,6 +58,10 @@ export async function POST(request: NextRequest) {
       .from(bucket)
       .upload(storagePath, Buffer.from(buffer), {
         contentType: file.type,
+        // A year. The file name carries the upload time, so a file is never
+        // replaced in place; without this, storage tells every browser and
+        // the image optimizer to come back for it after an hour.
+        cacheControl: '31536000',
         upsert: true,
       })
 

@@ -10,6 +10,7 @@ import TextAlign from '@tiptap/extension-text-align';
 
 import { isArticleBodyBlocks, isTipTapDoc } from '@/lib/articles/body';
 import { getSiteUrl } from '@/lib/site';
+import { optimizeBodyImages } from '@/lib/images';
 import { attachLegacyCaptions } from '@/lib/articles/captions';
 import { VideoEmbed } from '@/lib/tiptap/video-extension';
 import { TwitterEmbed } from '@/lib/tiptap/twitter-extension';
@@ -97,7 +98,7 @@ export default function ArticleBody({ content, hideTakeaways = false, hideGenera
           return true;
         }) }
       : doc;
-    const html = retargetLinks(generateTipTapHTML(visibleDoc));
+    const html = optimizeBodyImages(retargetLinks(generateTipTapHTML(visibleDoc)));
     return <div className="tdd-prose" dangerouslySetInnerHTML={{ __html: html }} />;
   }
 

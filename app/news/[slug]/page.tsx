@@ -1,4 +1,5 @@
 import { getSiteUrl } from '@/lib/site'
+import { absoluteImage } from '@/lib/images'
 // app/news/[slug]/page.tsx
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -75,10 +76,11 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const siteUrl = getSiteUrl();
   const url = `${siteUrl.replace(/\/$/, "")}/news/${slug}`;
   const description = article.meta_description || article.excerpt || "TDD article";
-  // Social previews use the story's hero image as uploaded: no generated card,
-  // no crop. A story without a hero falls back to the site card
-  // (app/opengraph-image.tsx).
-  const hero = article.hero_image_url ? new URL(article.hero_image_url, siteUrl).toString() : null;
+  // Social previews use the story's hero image itself: no generated card, no
+  // crop. It is served through the image optimizer at 1200 wide, so a link
+  // preview does not download the original from storage each time. A story
+  // without a hero falls back to the site card (app/opengraph-image.tsx).
+  const hero = article.hero_image_url ? absoluteImage(article.hero_image_url, 1200) : null;
   const images = hero ? [{ url: hero, alt: article.title }] : undefined;
   return {
     title: article.title,
@@ -139,7 +141,7 @@ export default async function ArticlePage({ params }: PageProps) {
     '@type': pieceType?.schemaType ?? 'Article',
     headline: article.title,
     description: article.excerpt || '',
-    image: article.hero_image_url ? [article.hero_image_url] : undefined,
+    image: article.hero_image_url ? [absoluteImage(article.hero_image_url, 1200)] : undefined,
     author: !article.author_name
       ? undefined
       : byOwner
