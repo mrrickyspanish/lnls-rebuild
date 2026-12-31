@@ -42,10 +42,47 @@ function bylineChoices(initialData?: Article) {
 }
 
 /**
- * House style for AI covers. Clean images only: the site sets the headline,
- * label and logo itself, on the page and in the share graphics.
+ * The cover standard (RJ, 2026-12-31). The full record is COVER_STANDARD.md.
+ * The rules are the wording RJ approved; change them only on his word.
+ * A real player is the hero, cut out of a real photo. Higgsfield only makes
+ * the world behind him, so these prompts ask for no people, except the
+ * cinematic scene, which shows no face.
  */
-const AI_COVER_PROMPT = 'Wide 16:9 editorial sports photograph of [DESCRIBE THE SCENE]. Dramatic arena or stadium lighting, shallow depth of field, shot like a real sports photographer, rich true color with warm orange highlights. No text, words, letters, numbers or logos anywhere, including jerseys, signs and scoreboards. No watermark. Main subject centered with room around it.'
+const COVER_RULES = [
+  'A player is always the hero. No cover without one.',
+  'Five looks are in: two-color wash, one color on paper, painted collage, breakout frame, and the cinematic scene.',
+  'Out: flat cartoon repeats, loud clashing shapes, and big floating heads on a pattern.',
+  'The player\u2019s body and the moment carry it, not a posed face.',
+  'The player comes from a real photo you have the right to run. Higgsfield builds the world and the finish around it. No invented faces of real players.',
+  'Team colors lead.',
+  'Words on a cover only when the word is the idea, set by hand, never generated. Otherwise no words, because the site adds the headline.',
+  'Wide 16:9, 1920 by 1080, with the player big enough to read on a phone card.',
+]
+
+const NO_MARKS = 'No text, words, letters, numbers or logos anywhere. No watermark.'
+
+const COVER_PROMPTS = [
+  {
+    name: 'Two-color wash',
+    prompt: `Wide 16:9 background plate for a sports cover. No people. Thick drifting smoke and powder in [TEAM COLOR 1] and [TEAM COLOR 2] rolling across a near-black ground, brightest in the middle. Visible halftone print dots and heavy film grain. Only those two colors plus black. ${NO_MARKS}`,
+  },
+  {
+    name: 'One color on paper',
+    prompt: `Wide 16:9 background plate for a sports cover. No people. Warm cream paper with visible paper fibre, empty and even from edge to edge. Slight print grain. ${NO_MARKS}`,
+  },
+  {
+    name: 'Painted collage',
+    prompt: `Wide 16:9 background plate for a sports cover. No people. Rough palette knife paint strokes, torn paper edges, dry brush texture and grit in [TEAM COLOR 1] and [TEAM COLOR 2] on a dark warm ground, calmer in the middle where the players will sit. No newsprint. ${NO_MARKS}`,
+  },
+  {
+    name: 'Breakout frame',
+    prompt: `Wide 16:9 background plate for a sports cover. No people. One flat rectangular panel in the middle filled with a smooth [TEAM COLOR 1] to [TEAM COLOR 2] gradient, with a thick black offset drop line on its right and bottom edges, on a clean white ground with wide white margins. Fine halftone grain inside the panel only. ${NO_MARKS}`,
+  },
+  {
+    name: 'Cinematic scene',
+    prompt: `Wide 16:9 cinematic still of [DESCRIBE THE SCENE]. The player is seen from behind or with the face out of frame. Dramatic arena or stadium lighting, shallow depth of field, rich true color. Main subject centered with room around it. ${NO_MARKS}`,
+  },
+] as const
 
 const BUCKETS = [
   { name: 'Court', hint: 'Lakers, NBA, football, recruiting.' },
@@ -151,13 +188,13 @@ export default function ArticleForm({ initialData, mode }: ArticleFormProps) {
   }
   const removeTag = (tag: string) =>
     setFormData((prev) => ({ ...prev, tags: prev.tags.filter((t) => t !== tag) }))
-  const [promptCopied, setPromptCopied] = useState(false)
+  const [promptCopied, setPromptCopied] = useState<string | null>(null)
 
-  const copyPrompt = async () => {
+  const copyPrompt = async (name: string, prompt: string) => {
     try {
-      await navigator.clipboard.writeText(AI_COVER_PROMPT)
-      setPromptCopied(true)
-      setTimeout(() => setPromptCopied(false), 2500)
+      await navigator.clipboard.writeText(prompt)
+      setPromptCopied(name)
+      setTimeout(() => setPromptCopied(null), 2500)
     } catch {
       setError('Couldn’t copy. Press and hold the prompt text to copy it instead.')
     }
@@ -536,27 +573,48 @@ export default function ArticleForm({ initialData, mode }: ArticleFormProps) {
         <div>
           <h2 id="cover-heading" className={SECTION_TITLE}>Cover image</h2>
           <p className={HINT}>
-            Wide 16:9 (e.g. 1920×1080) with no words on it. The site adds the headline, label and logo everywhere the cover shows.
+            Wide 16:9 (1920×1080). A real player is the hero, with no words on it. The site adds the headline, label and logo everywhere the cover shows.
           </p>
         </div>
 
         <details className={DISCLOSURE}>
           <summary className={DISCLOSURE_SUMMARY}>
-            <span>AI image prompt <span className="font-normal text-neutral-400">(house style)</span></span>
+            <span>Cover standard <span className="font-normal text-neutral-400">(the 8 rules)</span></span>
             <span className="text-neutral-500" aria-hidden="true">▼</span>
           </summary>
-          <div className="space-y-3 px-4 pb-4">
-            <p className="select-all rounded border border-neutral-800 bg-neutral-900 p-3 text-base leading-relaxed text-neutral-200">
-              {AI_COVER_PROMPT}
+          <ol className="list-decimal space-y-2 px-4 pb-4 pl-9 text-base leading-relaxed text-neutral-200">
+            {COVER_RULES.map((rule) => <li key={rule}>{rule}</li>)}
+          </ol>
+          <p className={`${HINT} px-4 pb-4`}>
+            Link previews show only the middle of the cover, so keep the player there.
+          </p>
+        </details>
+
+        <details className={DISCLOSURE}>
+          <summary className={DISCLOSURE_SUMMARY}>
+            <span>Higgsfield prompts <span className="font-normal text-neutral-400">(one per look)</span></span>
+            <span className="text-neutral-500" aria-hidden="true">▼</span>
+          </summary>
+          <div className="space-y-5 px-4 pb-4">
+            <p className={HINT}>
+              These make the world behind the player, never the player. Swap in the team colors or the scene, then paste it into Higgsfield.
             </p>
-            <button
-              type="button"
-              onClick={copyPrompt}
-              className="min-h-[48px] w-full rounded border border-neutral-600 px-4 text-base font-semibold text-white hover:border-red-500"
-            >
-              {promptCopied ? 'Copied ✓' : 'Copy prompt'}
-            </button>
-            <p className={HINT}>Replace [DESCRIBE THE SCENE], then paste it into your image tool.</p>
+            {COVER_PROMPTS.map(({ name, prompt }) => (
+              <div key={name} className="space-y-2">
+                <h3 className="text-base font-semibold text-white">{name}</h3>
+                <p className="select-all rounded border border-neutral-800 bg-neutral-900 p-3 text-base leading-relaxed text-neutral-200">
+                  {prompt}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => copyPrompt(name, prompt)}
+                  aria-label={promptCopied === name ? `Copied the ${name.toLowerCase()} prompt` : `Copy the ${name.toLowerCase()} prompt`}
+                  className="min-h-[48px] w-full rounded border border-neutral-600 px-4 text-base font-semibold text-white hover:border-red-500"
+                >
+                  {promptCopied === name ? 'Copied ✓' : 'Copy prompt'}
+                </button>
+              </div>
+            ))}
           </div>
         </details>
 

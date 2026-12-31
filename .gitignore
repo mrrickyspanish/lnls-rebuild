@@ -38,3 +38,6 @@ next-env.d.ts
 # Runtime artifacts that were committed by mistake
 *.log
 supabase.db
+
+# Cover tools
+.venv-covers/
