@@ -1106,6 +1106,51 @@ button.tdd-cta:disabled {
   cursor: not-allowed;
 }
 
+/* The text link under an auth form (forgot password, back to sign in). It sits
+   in the form's grid, so it must not stretch into a full-width underline, and
+   it gets a 44px tap area without moving the underline. */
+.tdd-form > .tdd-more {
+  justify-self: start;
+  padding-top: 18px;
+  margin-top: -12px;
+  font-size: 15px;
+}
+
+/* A link styled as the CTA inside an auth form lines up like the button does. */
+.tdd-form > a.tdd-cta { justify-self: start; margin-top: 4px; }
+
+/* A finished step (link sent, password changed): ink, not muted, with a rule. */
+.tdd-auth-done {
+  margin-top: 0;
+  color: var(--tdd-ink);
+  border-left: 3px solid var(--neon-orange);
+  padding-left: 12px;
+}
+
+.tdd-form > .tdd-auth-lede { margin-top: 0; }
+
+.tdd-check {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  font-size: 15px;
+  color: var(--tdd-muted);
+  cursor: pointer;
+  justify-self: start;
+}
+
+.tdd-check input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--neon-orange);
+}
+
+.tdd-check input:focus-visible {
+  outline: 2px solid var(--neon-orange);
+  outline-offset: 2px;
+}
+
 /* ---------- Contact ------------------------------------------------------ */
 /* Same system as About: left-aligned, radius 0, ruled sections instead of
    cards. The old page used var(--netflix-red), which is not defined anywhere,

@@ -60,7 +60,7 @@ Add optional keys (Perplexity, etc.) as needed.
 4. Open `/admin-signup`, enter your name, email, a 12+ character password, and the access code. Then sign in at `/login`.
 5. Once every person who needs admin has an account, **delete `ADMIN_SIGNUP_CODE` and redeploy**. Sign-up is closed whenever the variable is unset or shorter than 16 characters.
 
-**Lost a password?** In Supabase, Authentication, Users, open the user and send a recovery email or set a new password. To add another admin later, set `ADMIN_SIGNUP_CODE` again, have them use `/admin-signup`, then remove it.
+**Lost a password?** Use **Forgot your password?** on `/login`. `/forgot-password` emails a one-time link (sent by this site through Resend, so `RESEND_API_KEY` must be set), and `/reset-password` sets the new password and signs you in. It needs no Supabase Auth setting. Do not use Supabase's own "Send password recovery" button: its link has nowhere to land on this site. To add another admin later, set `ADMIN_SIGNUP_CODE` again, have them use `/admin-signup`, then remove it.
 
 **What is protected:** `/admin/*` (middleware), plus `POST /api/upload`, `POST /api/ai/assist`, `POST /api/articles/submit`, `PATCH|DELETE /api/articles/[slug]`, `PATCH /api/articles/[slug]/status` and `POST /api/newsletter/send` (each calls `requireAdmin()`). `/api/rss/aggregate` and `/api/youtube/sync` accept either the cron secret or an admin session. Public routes (like, view tracking, newsletter subscribe and unsubscribe, podcast feed) are intentionally open.
 

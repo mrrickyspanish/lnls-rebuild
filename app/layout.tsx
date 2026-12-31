@@ -8,7 +8,7 @@ import Footer from '@/components/Footer'
 import { AudioPlayerProvider } from "@/lib/audio/AudioPlayerContext";
 import GlobalAudioPlayer from "@/components/audio/GlobalAudioPlayer";
 import ViewTransition from '@/components/ViewTransition';
-import { Analytics } from '@vercel/analytics/react';
+import SiteAnalytics from '@/components/SiteAnalytics';
 
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter' })
@@ -84,7 +84,7 @@ export default function RootLayout({
           <Footer />
           <GlobalAudioPlayer />
         </AudioPlayerProvider>
-        <Analytics />
+        <SiteAnalytics />
       </body>
     </html>
   )

@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, type FormEvent } from 'react'
+import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 
 import { createBrowserSupabase, waitForSessionCookie } from '@/lib/supabase/browser'
@@ -59,6 +60,7 @@ export default function LoginForm() {
       <button type="submit" className="tdd-cta" disabled={pending || !email || !password}>
         {pending ? 'Signing in' : 'Sign in'}
       </button>
+      <Link href="/forgot-password" className="tdd-more">Forgot your password?</Link>
     </form>
   )
 }
